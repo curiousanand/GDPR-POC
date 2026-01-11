@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDPR POC - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>GDPR Compliance</h2>
+                <p>Management Portal</p>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-page="users">
+                    <span class="icon">👥</span> Users
+                </a>
+                <a href="#" class="nav-item" data-page="operations">
+                    <span class="icon">⚡</span> GDPR Operations
+                </a>
+                <a href="#" class="nav-item" data-page="runtime">
+                    <span class="icon">🔒</span> PII Configuration
+                </a>
+                <a href="#" class="nav-item" data-page="audit">
+                    <span class="icon">📋</span> Audit Logs
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="refreshData()">Refresh</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👤</div>
+                        <div class="stat-content">
+                            <h3 id="total-users">-</h3>
+                            <p>Total Users</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-content">
+                            <h3 id="total-orders">-</h3>
+                            <p>Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-content">
+                            <h3 id="total-audits">-</h3>
+                            <p>Audit Logs</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🛡️</div>
+                        <div class="stat-content">
+                            <h3 id="total-pii">-</h3>
+                            <p>PII Fields</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Key Features</h2>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <h3>Data Export</h3>
+                            <p>Right to Data Portability - Export user data in JSON format</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Anonymization</h3>
+                            <p>Soft delete - Replace sensitive data with anonymized values</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Data Deletion</h3>
+                            <p>Right to be Forgotten - Permanently delete all user data</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>PII Field Configuration</h3>
+                            <p>Mark fields as PII at runtime without code changes or restart</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Recent Activity</h2>
+                    <div id="recent-activity" class="activity-list">
+                        <p class="loading">Loading recent activity...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Page -->
+            <div id="users-page" class="page">
+                <div class="users-header-bar">
+                    <div class="users-search-section">
+                        <input type="text" id="user-search" placeholder="Search users by name, email, or ID..." class="search-input">
+                    </div>
+                    <button class="btn btn-primary" onclick="showAddUserModal()">+ Add User</button>
+                </div>
+                <div id="users-table" class="table-container">
+                    <p class="loading">Loading users...</p>
+                </div>
+            </div>
+
+            <!-- Operations Page -->
+            <div id="operations-page" class="page">
+                <div class="operations-grid">
+                    <!-- Export Operation -->
+                    <div class="operation-card">
+                        <h3>Export User Data</h3>
+                        <p>Right to Data Portability</p>
+                        <div class="form-group">
+                            <label>User ID:</label>
+                            <input type="text" id="export-userid" placeholder="e.g., USR001" class="form-input">
+                        </div>
+                        <button class="btn btn-success" onclick="exportUserData()">Export Data</button>
+                    </div>
+
+                    <!-- Anonymize Operation -->
+                    <div class="operation-card">
+                        <h3>Anonymize User Data</h3>
+                        <p>Irreversible data anonymization (GDPR compliant)</p>
+                        <div class="form-group">
+                            <label>User ID:</label>
+                            <input type="text" id="anonymize-userid" placeholder="e.g., USR002" class="form-input">
+                        </div>
+                        <button class="btn btn-warning" onclick="confirmAnonymizeUserData()">Anonymize Data</button>
+                    </div>
+
+                    <!-- Delete Operation -->
+                    <div class="operation-card">
+                        <h3>Delete User Data</h3>
+                        <p>Right to be Forgotten - Permanent deletion</p>
+                        <div class="form-group">
+                            <label>User ID:</label>
+                            <input type="text" id="delete-userid" placeholder="e.g., USR003" class="form-input">
+                        </div>
+                        <button class="btn btn-danger" onclick="confirmDeleteUserData()">Delete Data</button>
+                    </div>
+
+                    <!-- Consent Management -->
+                    <div class="operation-card">
+                        <h3>Consent Management</h3>
+                        <p>Grant or revoke consent for specific data types</p>
+                        <div class="form-group">
+                            <label>User ID:</label>
+                            <input type="text" id="consent-userid" placeholder="e.g., USR001" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Entity Type:</label>
+                            <select id="consent-entity" class="form-input">
+                                <option value="">-- Select Entity Type --</option>
+                                <option value="User">User (Profile, Contact Info)</option>
+                                <option value="Order">Order (Purchase History)</option>
+                            </select>
+                            <small style="color: #6b7280; font-size: 12px; display: block; margin-top: 4px;">
+                                GDPR requires granular consent per data type
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="consent-grant" checked> Grant Consent
+                            </label>
+                        </div>
+                        <button class="btn btn-primary" onclick="manageConsent()">Update Consent</button>
+                    </div>
+                </div>
+
+                <!-- Results Area -->
+                <div class="section" id="operation-results" style="display:none;">
+                    <h2>Operation Results</h2>
+                    <div id="results-content" class="results-box"></div>
+                </div>
+            </div>
+
+            <!-- PII Configuration Page -->
+            <div id="runtime-page" class="page">
+                <!-- Compact Info Banner -->
+                <div class="alert alert-info compact">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div style="flex: 1;">
+                            <strong>Runtime PII Configuration</strong>
+                            <span style="margin-left: 10px; color: #555; font-size: 13px;">Mark fields as PII without code changes - updates apply immediately</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <label style="margin: 0; font-weight: 500; white-space: nowrap;">Select Entity:</label>
+                            <select id="entity-selector" class="form-input" onchange="loadEntityFields()" style="min-width: 200px; margin: 0;">
+                                <option value="">-- Select Entity --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fields Table -->
+                <div id="fields-table-container" style="display:none;">
+                    <div class="section-header" style="margin-bottom: 15px;">
+                        <h3 style="margin: 0;">Fields: <span id="selected-entity-name" style="color: #667eea;"></span></h3>
+                        <input type="text" id="field-search" placeholder="Search fields..." class="search-input" style="max-width:300px;">
+                    </div>
+                    <div class="table-container compact-table">
+                        <table id="fields-table">
+                            <thead>
+                                <tr>
+                                    <th>Field Name</th>
+                                    <th>Type</th>
+                                    <th>PII Status</th>
+                                    <th>Category</th>
+                                    <th style="text-align: center;">Export</th>
+                                    <th style="text-align: center;">Anonymize</th>
+                                    <th style="text-align: center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fields-table-body">
+                                <tr><td colspan="7" class="loading">Loading fields...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs Page -->
+            <div id="audit-page" class="page">
+                <div class="section">
+                    <div class="section-header">
+                        <h2>Audit Logs</h2>
+                        <select id="audit-filter" class="form-input" onchange="loadAuditLogs()">
+                            <option value="">All Operations</option>
+                            <option value="DATA_EXPORT">Data Export</option>
+                            <option value="DATA_ANONYMIZATION">Anonymization</option>
+                            <option value="DATA_DELETION">Deletion</option>
+                            <option value="CONSENT_GRANTED">Consent Granted</option>
+                            <option value="CONSENT_REVOKED">Consent Revoked</option>
+                        </select>
+                    </div>
+                    <div id="audit-logs" class="audit-container">
+                        <p class="loading">Loading audit logs...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Mark as PII Modal -->
+    <div id="pii-config-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configure PII Field</h3>
+                <button class="modal-close" onclick="closeModal('pii-config-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">Configure <strong id="modal-field-name"></strong> as PII</p>
+
+                <div class="form-group">
+                    <label for="modal-data-category">Data Category *</label>
+                    <select id="modal-data-category" class="form-input">
+                        <option value="BEHAVIORAL">Behavioral - User activity and preferences</option>
+                        <option value="IDENTITY">Identity - Name, age, gender</option>
+                        <option value="CONTACT">Contact - Email, phone, address</option>
+                        <option value="FINANCIAL">Financial - Payment information</option>
+                        <option value="ONLINE_IDENTIFIER">Online Identifier - IP, cookies</option>
+                        <option value="GENERAL">General - Other PII data</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="modal-exportable" checked>
+                        <span>Exportable - Include in data exports</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="modal-anonymizable" checked>
+                        <span>Anonymizable - Can be anonymized</span>
+                    </label>
+                </div>
+
+                <div class="form-group" id="anonymization-value-group">
+                    <label for="modal-anonymization-value">Anonymization Value (optional)</label>
+                    <input type="text" id="modal-anonymization-value" class="form-input"
+                           placeholder="e.g., 0, ***ANONYMIZED***, ****-****-****-0000">
+                    <small>Custom value to use when anonymizing this field</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-description">Description (optional)</label>
+                    <textarea id="modal-description" class="form-input" rows="2"
+                              placeholder="Brief description of this field"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('pii-config-modal')">Cancel</button>
+                <button class="btn btn-success" onclick="confirmMarkAsPII()">Mark as PII</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 id="confirm-title">Confirm Action</h3>
+                <button class="modal-close" onclick="closeModal('confirmation-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('confirmation-modal')">Cancel</button>
+                <button class="btn" id="confirm-btn" onclick="confirmAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="modal-close" onclick="closeModal('add-user-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">Create a new user for testing GDPR operations</p>
+
+                <div class="form-group">
+                    <label for="new-user-id">User ID *</label>
+                    <input type="text" id="new-user-id" class="form-input" placeholder="e.g., USR006">
+                    <small>Unique identifier for the user</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-full-name">Full Name *</label>
+                    <input type="text" id="new-full-name" class="form-input" placeholder="e.g., John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-email">Email *</label>
+                    <input type="email" id="new-email" class="form-input" placeholder="e.g., john.doe@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-phone">Phone Number *</label>
+                    <input type="tel" id="new-phone" class="form-input" placeholder="e.g., 555-0106">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-address">Address *</label>
+                    <input type="text" id="new-address" class="form-input" placeholder="e.g., 123 Main St, City, State 12345">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-dob">Date of Birth *</label>
+                    <input type="date" id="new-dob" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="new-ip">IP Address *</label>
+                    <input type="text" id="new-ip" class="form-input" placeholder="e.g., 192.168.1.105">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-user-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createNewUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
